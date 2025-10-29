@@ -2,6 +2,7 @@ POST http://localhost:4040/predict-batch
 Content-Type: application/json
 
 {
+  // suspicious because the amount difference is giant 
   "transactions": [
     {
       "Customer_ID": "bc55ad93-3276-404c-be93-51c7686d26d6",
@@ -15,7 +16,7 @@ Content-Type: application/json
       "Transaction_ID": "9c7df36e-0c34-4c59-8d98-fbd511a5717c",
       "Transaction_Date": "2025-08-18",
       "Transaction_Time": "23:49:19",
-      "Transaction_Amount": 35886.42,
+      "Transaction_Amount": 2500.42,
       "Merchant_ID": "6eb0e112-5d15-46b0-9460-8effec3980bc",
       "Transaction_Type": "Purchase",
       "Merchant_Category": "Retail/Shopping",
@@ -29,6 +30,7 @@ Content-Type: application/json
       "IP_Address": "139.78.94.205"
     },
     {
+      // should be 
       "Customer_ID": "90b4c6e0-72b6-438a-a317-5bb8bb17dc49",
       "Customer_Name": "Matthew Rivera",
       "Gender": "Other",
@@ -52,9 +54,33 @@ Content-Type: application/json
       "Customer_Email": "bryan06@example.org",
       "Transaction_Device": "Microsoft Surface Pro",
       "IP_Address": "36.165.208.16"
+    },
+    {
+      // business account transfering on other city than the original branch 
+      "Customer_ID": "90b4c6e0-72b6-438a-a317-5bb8bb17dc49",
+      "Customer_Name": "Matthew Rivera",
+      "Gender": "Other",
+      "Age": 44,
+      "State": "California",
+      "City": "Los Angeles",
+      "Bank_Branch": "Wall Street Branch",
+      "Account_Type": "Business",
+      "Transaction_ID": "a67bf8dc-a068-4415-95e2-1f8684e3636c",
+      "Transaction_Date": "2025-02-17",
+      "Transaction_Time": "04:34:26",
+      "Transaction_Amount": 3910.08,
+      "Merchant_ID": "2d8c4d83-64db-4fe3-8d37-019efd8305c8",
+      "Transaction_Type": "Transfer",
+      "Merchant_Category": "Payroll",
+      "Account_Balance": 20056.67,
+      "Transaction_Location": "Illinois/Chicago",
+      "Transaction_Currency": "USD",
+      "Customer_Contact": "260-722-7066",
+      "Transaction_Description": "Air moment book industry head.",
+      "Customer_Email": "bryan06@example.org",
+      "Transaction_Device": "Microsoft Surface Pro",
+      "IP_Address": "36.165.208.16"
     }
-    
- 
   ]
 }
 

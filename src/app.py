@@ -6,6 +6,7 @@ from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 from typing import List
 from contextlib import asynccontextmanager
+from features import feature_engineer
 
 # --- Configuración de la App ---
 
@@ -83,43 +84,6 @@ class PredictionOutput(BaseModel):
     transaction_id: str
 
 # --- Función de Preprocesamiento de la API ---
-
-def feature_engineer(df):
-    """
-    Crea características clave para detectar los patrones de fraude.
-    ¡¡¡IMPORTANTE!!! Esta función DEBE ser idéntica en model_training.py.
-    """
-    # 1. Característica de Hora
-    try:
-        # Intenta analizar el formato HH:MM:SS
-        df['Transaction_Time'] = pd.to_datetime(df['Transaction_Time'], format='%H:%M:%S').dt.hour
-    except ValueError:
-        # Si ya es un entero (p.ej., de una segunda llamada), simplemente úsalo
-        df['Transaction_Time'] = pd.to_numeric(df['Transaction_Time'])
-
-    # 2. Característica de Ubicación
-    def is_home_location(row):
-        try:
-            tx_city, tx_state = row['Transaction_Location'].split('/')
-            return 1 if (tx_city.strip() == row['City'] and tx_state.strip() == row['State']) else 0
-        except:
-            return 0
-            
-    df['is_home_location'] = df.apply(is_home_location, axis=1)
-
-    # 3. Característica de Saldo
-    df['amount_to_balance_ratio'] = df['Transaction_Amount'] / (df['Account_Balance'] + 1e-6)
-    df['amount_to_balance_ratio'].replace([np.inf, -np.inf], 0, inplace=True)
-    
-    # 4. Característica de Fecha
-    try:
-        # Intenta analizar el formato de fecha
-        df['Transaction_Date'] = pd.to_datetime(df['Transaction_Date']).dt.dayofweek
-    except ValueError:
-        # Si ya es un entero (p.ej., de una segunda llamada), simplemente úsalo
-        df['Transaction_Date'] = pd.to_numeric(df['Transaction_Date'])
-
-    return df
 
 def get_model():
     """Obtiene el modelo desde el caché, o lanza un error si no está cargado."""

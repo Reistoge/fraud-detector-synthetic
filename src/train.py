@@ -9,6 +9,7 @@ from sklearn.ensemble import RandomForestClassifier
 from sklearn.metrics import classification_report
 import pathlib
 import os
+from features import feature_engineer
 
 INPUT_FILE = 'data/synthetic_transactions.csv'
 MODEL_FILE = 'models/fraud_model.joblib'
@@ -17,51 +18,6 @@ def load_data(path):
     """Carga los datos desde el CSV."""
     print(f"Cargando datos desde {path}...")
     return pd.read_csv(path)
-
-def feature_engineer(df):
-    """
-    Crea características clave para detectar los patrones de fraude.
-    ¡¡¡IMPORTANTE!!! Esta función DEBE ser idéntica en api.py.
-    """
-    print("Realizando ingeniería de características...")
-    
-    # 1. Característica de Hora: Extraer la hora del día.
-    # El fraude a menudo ocurre en horas extrañas (p.ej., 1-5 AM).
-    # make Transaction_Time parsing robust
-    try:
-        df['Transaction_Time'] = pd.to_datetime(df['Transaction_Time'], format='%H:%M:%S', errors='coerce').dt.hour
-        # fallback to generic parse if all NaN
-        if df['Transaction_Time'].isna().all():
-            df['Transaction_Time'] = pd.to_datetime(df['Transaction_Time'], errors='coerce').dt.hour
-        # final fallback to numeric/default
-        df['Transaction_Time'] = pd.to_numeric(df['Transaction_Time']).fillna(0).astype(int)
-    except Exception:
-        df['Transaction_Time'] = pd.to_numeric(df['Transaction_Time'], errors='coerce').fillna(0).astype(int)
-    
-    # 2. Característica de Ubicación: ¿La transacción es fuera de casa?
-    # Compara "City/State" (Transaction_Location) con "City" y "State" (hogar).
-    def is_home_location(row):
-        try:
-            tx_city, tx_state = row['Transaction_Location'].split('/')
-            return 1 if (tx_city.strip() == row['City'] and tx_state.strip() == row['State']) else 0
-        except:
-            return 0 # Manejar cualquier error de formato
-            
-    df['is_home_location'] = df.apply(is_home_location, axis=1)
-
-    # 3. Característica de Saldo: Relación entre el monto y el saldo.
-    # Un patrón de "drenaje de cuenta" es un alto monto vs. saldo.
-    # Añadimos 1e-6 para evitar la división por cero si el saldo es 0.
-    df['amount_to_balance_ratio'] = df['Transaction_Amount'] / (df['Account_Balance'] + 1e-6)
-    
-    # 4. Manejar valores infinitos si el saldo era 0
-    df['amount_to_balance_ratio'].replace([np.inf, -np.inf], 0, inplace=True)
-    
-    # 5. Característica de Fecha: Día de la semana (0=Lunes, 6=Domingo)
-    # Útil para el patrón de "horario laboral" de cuentas de negocios.
-    df['Transaction_Date'] = pd.to_datetime(df['Transaction_Date']).dt.dayofweek
-
-    return df
 
 def build_pipeline():
     """Construye la pipeline de preprocesamiento y el modelo."""
